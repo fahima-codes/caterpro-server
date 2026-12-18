@@ -2,6 +2,8 @@
 
 Express.js + TypeScript + MongoDB REST API powering **CaterPro**, featuring BetterAuth JWT verification, Role-Based Access Control (Admin, Catering Manager, Customer), MongoDB aggregation analytics, Stripe Pay-After-Completion payments, and the Gemini-powered **CaterPro Assistant**.
 
+- **Live API URL**: _Pending deployment — deploy this service on Render and replace this value_
+
 ## Key Features
 
 - **JWT Verification & RBAC**: Verifies BetterAuth-issued JWTs via `jose` against MongoDB `jwks` (with remote JWKS fallback) and enforces `admin`, `manager`, and `customer` role middleware.
