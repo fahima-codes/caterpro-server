@@ -72,4 +72,50 @@ router.post("/", requireAuth, async (req, res, next) => {
   }
 });
 
+// Customer: edit their own review for a Completed & Paid booking
+router.patch("/:bookingId", requireAuth, async (req, res, next) => {
+  try {
+    const parsed = createReviewSchema.parse({
+      ...req.body,
+      bookingId: req.params.bookingId,
+    });
+    const bookingObjId = parseObjectId(parsed.bookingId, "booking ID");
+    const booking = await collections().bookings.findOne({ _id: bookingObjId });
+
+    if (!booking) {
+      throw new AppError("Booking not found", 404);
+    }
+
+    if (booking.customerId !== req.user!.id) {
+      throw new AppError("You can only edit reviews for your own bookings", 403);
+    }
+
+    if (booking.status !== "Completed" || booking.paymentStatus !== "Paid") {
+      throw new AppError("Reviews can only be edited after the event is Completed and Paid", 400);
+    }
+
+    const result = await collections().reviews.updateOne(
+      { bookingId: parsed.bookingId, customerId: req.user!.id },
+      {
+        $set: {
+          rating: parsed.rating,
+          comment: parsed.comment,
+          updatedAt: new Date(),
+        },
+      }
+    );
+
+    if (result.matchedCount === 0) {
+      throw new AppError("Review not found", 404);
+    }
+
+    res.json({
+      success: true,
+      message: "Review updated successfully",
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
 export default router;
